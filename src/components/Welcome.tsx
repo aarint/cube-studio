@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 import { ConnectionDialog, emptyConfig } from "@/components/ConnectionDialog";
 import {
@@ -10,6 +10,7 @@ import {
 import { useToast } from "@/components/Toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import * as ipc from "@/lib/ipc";
+import { connectKey } from "@/lib/wake";
 import { BACKEND_BLURBS, BACKEND_LABELS } from "@/lib/format";
 import type {
   AppMetadata,
@@ -19,8 +20,13 @@ import type {
 
 interface WelcomeProps {
   metadata: AppMetadata | null;
-  /** Called once the backend has accepted a connection. */
-  onOpened: (sessionId: string) => void;
+  profiles: ConnectionConfig[];
+  profilesLoading: boolean;
+  /** Profiles whose connect call is still in flight. Other profiles stay clickable. */
+  connectingIds: ReadonlySet<string>;
+  onConnect: (profile: ConnectionConfig) => void;
+  onProfilesChanged: () => void;
+  onSessionsChanged: () => void;
 }
 
 /**
@@ -30,58 +36,35 @@ interface WelcomeProps {
  * actions as possible. Saved profiles are the primary path; the kind tiles are a
  * shortcut that pre-selects a backend in the form.
  */
-export function Welcome({ metadata, onOpened }: WelcomeProps) {
+export function Welcome({
+  metadata,
+  profiles,
+  profilesLoading,
+  connectingIds,
+  onConnect,
+  onProfilesChanged,
+  onSessionsChanged,
+}: WelcomeProps) {
   const toast = useToast();
   const { t } = useI18n();
-  const [profiles, setProfiles] = useState<ConnectionConfig[]>([]);
-  const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ConnectionConfig | null>(null);
-  const [connectingId, setConnectingId] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    try {
-      setProfiles(await ipc.listProfiles());
-    } catch (error) {
-      toast.error(
-        t("welcome.loadFailed"),
-        error instanceof ipc.IpcError ? error.message : String(error),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
 
   const openNew = (kind?: BackendKind) => {
     setEditing(kind ? emptyConfig(kind) : null);
     setDialogOpen(true);
   };
 
-  const openSaved = async (profile: ConnectionConfig) => {
-    setConnectingId(profile.id);
-    try {
-      const session = await ipc.connect(profile);
-      toast.success("Connected", session.name);
-      onOpened(session.session_id);
-    } catch (error) {
-      toast.error(
-        t("welcome.connectFailed"),
-        error instanceof ipc.IpcError ? error.message : String(error),
-      );
-    } finally {
-      setConnectingId(null);
-    }
+  const openSaved = (profile: ConnectionConfig) => {
+    if (connectingIds.has(connectKey(profile))) return;
+    onConnect(profile);
   };
 
   const remove = async (profile: ConnectionConfig) => {
     try {
       await ipc.deleteProfile(profile.id);
       toast.info(t("welcome.removed"), profile.name);
-      await refresh();
+      onProfilesChanged();
     } catch (error) {
       toast.error(
         t("welcome.removeFailed"),
@@ -130,7 +113,7 @@ export function Welcome({ metadata, onOpened }: WelcomeProps) {
             </button>
           </div>
 
-          {loading ? (
+          {profilesLoading ? (
             <div className="saved__grid">
               <div className="skeleton-row" />
               <div className="skeleton-row" />
@@ -150,10 +133,13 @@ export function Welcome({ metadata, onOpened }: WelcomeProps) {
             </div>
           ) : (
             <div className="saved__grid">
-              {profiles.map((profile) => (
+              {profiles.map((profile) => {
+                const pending = connectingIds.has(connectKey(profile));
+                return (
                 <div
                   key={profile.id}
                   className="saved-card"
+                  aria-busy={pending}
                   role="button"
                   tabIndex={0}
                   onClick={() => void openSaved(profile)}
@@ -184,15 +170,13 @@ export function Welcome({ metadata, onOpened }: WelcomeProps) {
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm"
-                      disabled={connectingId === profile.id}
+                      disabled={pending}
                       onClick={(event) => {
                         event.stopPropagation();
-                        void openSaved(profile);
+                        openSaved(profile);
                       }}
                     >
-                      {connectingId === profile.id
-                        ? t("welcome.opening")
-                        : t("welcome.open")}
+                      {pending ? t("welcome.opening") : t("welcome.open")}
                     </button>
                     <button
                       type="button"
@@ -219,7 +203,8 @@ export function Welcome({ metadata, onOpened }: WelcomeProps) {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
@@ -230,9 +215,9 @@ export function Welcome({ metadata, onOpened }: WelcomeProps) {
         initial={editing}
         metadata={metadata}
         onClose={() => setDialogOpen(false)}
-        onConnected={(sessionId) => {
-          onOpened(sessionId);
-          void refresh();
+        onConnected={() => {
+          onSessionsChanged();
+          onProfilesChanged();
         }}
       />
     </div>

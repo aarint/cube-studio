@@ -21,6 +21,7 @@ import type {
   EntryPage,
   MutationResult,
   SessionDescriptor,
+  SessionRevive,
   StatItem,
   StreamMessage,
   Payload,
@@ -268,6 +269,10 @@ interface MockSession {
   entries: Map<string, Entry[]>;
   stats: StatItem[];
   consoleReply: (command: string) => ConsoleResult;
+  /** When set, the next wake-up pass treats the socket as dropped. */
+  dead: boolean;
+  /** The dropped socket refuses the reconnect, so the tab stays open and failed. */
+  failRevive: boolean;
 }
 
 function buildSession(
@@ -427,6 +432,8 @@ function buildSession(
       error: false,
       elapsed_ms: 1,
     }),
+    dead: false,
+    failRevive: false,
   };
 }
 
@@ -498,6 +505,8 @@ export interface PreviewBackend {
   connect: typeof connect;
   disconnect: typeof disconnect;
   listSessions: typeof listSessions;
+  reviveSessions: typeof reviveSessions;
+  markSessionStale: typeof markSessionStale;
   sessionInfo: typeof sessionInfo;
   testConnection: typeof testConnection;
   listContainers: typeof listContainers;
@@ -546,7 +555,22 @@ async function testConnection(
   return buildSession(config, "probe").descriptor.info;
 }
 
+function previewConnectDelay(): number {
+  try {
+    const raw = localStorage.getItem("cube-studio.previewConnectMs");
+    if (!raw) return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
 async function connect(config: ConnectionConfig): Promise<SessionDescriptor> {
+  const delay = previewConnectDelay();
+  if (delay > 0) {
+    await new Promise((resolve) => window.setTimeout(resolve, delay));
+  }
   if (config.host.trim() === "fail") {
     previewError("network", "connection refused (preview: host 'fail' always fails)");
   }
@@ -572,6 +596,44 @@ async function disconnect(sessionId: string): Promise<void> {
 
 async function listSessions(): Promise<SessionDescriptor[]> {
   return [...sessions.values()].map((session) => session.descriptor);
+}
+
+/** Drop the next probe for one preview session, as a dead socket would. */
+function markSessionStale(sessionId: string, fail = false): void {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+  session.dead = true;
+  session.failRevive = fail;
+}
+
+async function reviveSessions(): Promise<SessionRevive[]> {
+  return [...sessions.values()].map((session) => {
+    if (!session.dead) {
+      return {
+        session_id: session.descriptor.session_id,
+        health: "healthy" as const,
+        message: null,
+        descriptor: session.descriptor,
+      };
+    }
+    const fail = session.failRevive;
+    session.dead = false;
+    session.failRevive = false;
+    if (fail) {
+      return {
+        session_id: session.descriptor.session_id,
+        health: "failed" as const,
+        message: "connection refused",
+        descriptor: session.descriptor,
+      };
+    }
+    return {
+      session_id: session.descriptor.session_id,
+      health: "revived" as const,
+      message: null,
+      descriptor: session.descriptor,
+    };
+  });
 }
 
 async function sessionInfo(sessionId: string): Promise<ConnectionInfo> {
@@ -770,6 +832,8 @@ const backend: PreviewBackend = {
   connect,
   disconnect,
   listSessions,
+  reviveSessions,
+  markSessionStale,
   sessionInfo,
   testConnection,
   listContainers,

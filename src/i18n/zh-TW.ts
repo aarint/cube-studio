@@ -15,9 +15,14 @@ export const zhTW: Catalogue = {
   "rail.refresh": "重新整理",
   "rail.sessions": "{count} 個工作階段",
   "rail.sessions_plural": "{count} 個工作階段",
+  "rail.saved": "已儲存",
+  "rail.openSaved": "連線到 {name}",
+  "rail.connecting": "連線中…",
+  "rail.offline": "連線已中斷",
 
   "status.connected": "已連線",
   "status.idle": "閒置",
+  "status.checking": "正在檢查連線",
 
   "welcome.title": "快取與訊息流，一處盡覽",
   "welcome.lede":
@@ -233,6 +238,11 @@ export const zhTW: Catalogue = {
   "stats.failed": "無法讀取統計資料",
 
   "toast.dismiss": "關閉通知",
+  "toast.connected": "已連線",
+  "toast.disconnected": "已中斷",
+  "toast.disconnectFailed": "中斷連線時發生錯誤",
+  "toast.revived": "已重新連線",
+  "toast.reviveFailed": "無法重新連線 {name}",
 
   "note.memcached.noEnum":
     "Memcached 沒有列舉鍵的命令。鍵名來自伺服器統計資訊，因此只顯示仍在記憶體中的鍵。",

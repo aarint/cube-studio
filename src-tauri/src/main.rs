@@ -36,6 +36,7 @@ fn main() {
             commands::connect,
             commands::disconnect,
             commands::list_sessions,
+            commands::revive_sessions,
             commands::session_info,
             commands::test_connection,
             commands::list_containers,

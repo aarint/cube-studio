@@ -15,9 +15,14 @@ export const de: Catalogue = {
   "rail.refresh": "Aktualisieren",
   "rail.sessions": "{count} Sitzung",
   "rail.sessions_plural": "{count} Sitzungen",
+  "rail.saved": "Gespeichert",
+  "rail.openSaved": "Mit {name} verbinden",
+  "rail.connecting": "Verbinden…",
+  "rail.offline": "Verbindung verloren",
 
   "status.connected": "verbunden",
   "status.idle": "inaktiv",
+  "status.checking": "Verbindungen werden geprüft",
 
   "welcome.title": "Alles, was Sie cachen und streamen",
   "welcome.lede":
@@ -241,6 +246,11 @@ export const de: Catalogue = {
   "stats.failed": "Statistik konnte nicht gelesen werden",
 
   "toast.dismiss": "Benachrichtigung schließen",
+  "toast.connected": "Verbunden",
+  "toast.disconnected": "Getrennt",
+  "toast.disconnectFailed": "Trennen nicht sauber abgeschlossen",
+  "toast.revived": "Erneut verbunden",
+  "toast.reviveFailed": "{name} konnte nicht erneut verbunden werden",
 
   "note.memcached.noEnum":
     "Memcached kennt keinen Befehl zum Auflisten von Schlüsseln. Die Schlüssel stammen aus der Serverstatistik, daher erscheinen nur noch im Speicher befindliche.",

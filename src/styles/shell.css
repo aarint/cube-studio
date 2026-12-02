@@ -175,6 +175,19 @@
   color: var(--danger);
 }
 
+.rail-item--pending {
+  cursor: progress;
+}
+
+.rail-item--pending .rail-item__name,
+.rail-item--pending .rail-item__meta {
+  color: var(--text-tertiary);
+}
+
+.rail-item--offline .rail-item__meta {
+  color: var(--danger);
+}
+
 .rail__footer {
   flex-shrink: 0;
   padding: var(--space-2);

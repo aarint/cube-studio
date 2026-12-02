@@ -28,6 +28,7 @@ import type {
   ErrorKind,
   MutationResult,
   SessionDescriptor,
+  SessionRevive,
   StatItem,
   StreamMessage,
   TailDescriptor,
@@ -155,6 +156,7 @@ const PREVIEW_METHODS: Record<string, string> = {
   connect: "connect",
   disconnect: "disconnect",
   list_sessions: "listSessions",
+  revive_sessions: "reviveSessions",
   session_info: "sessionInfo",
   test_connection: "testConnection",
   list_containers: "listContainers",
@@ -184,6 +186,7 @@ function argsToParams(
   switch (command) {
     case "list_profiles":
     case "list_sessions":
+    case "revive_sessions":
     case "list_tails":
     case "app_metadata":
       return [];
@@ -272,6 +275,14 @@ export const disconnect = (sessionId: string) =>
 
 export const listSessions = async () =>
   (await call<SessionDescriptor[]>("list_sessions")).map(normaliseSession);
+
+/** Probe open tabs and reconnect any whose socket has dropped. */
+export const reviveSessions = async () =>
+  (await call<SessionRevive[]>("revive_sessions")).map((report) => ({
+    ...report,
+    message: report.message ?? null,
+    descriptor: normaliseSession(report.descriptor),
+  }));
 
 export const sessionInfo = async (sessionId: string) =>
   normaliseConnectionInfo(

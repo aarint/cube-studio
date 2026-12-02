@@ -15,9 +15,14 @@ export const ko: Catalogue = {
   "rail.refresh": "새로 고침",
   "rail.sessions": "{count}개 세션",
   "rail.sessions_plural": "{count}개 세션",
+  "rail.saved": "저장됨",
+  "rail.openSaved": "{name}에 연결",
+  "rail.connecting": "연결 중…",
+  "rail.offline": "연결이 끊어짐",
 
   "status.connected": "연결됨",
   "status.idle": "대기",
+  "status.checking": "연결 확인 중",
 
   "welcome.title": "캐시와 메시지를 한곳에서",
   "welcome.lede":
@@ -240,6 +245,11 @@ export const ko: Catalogue = {
   "stats.failed": "통계를 읽지 못했습니다",
 
   "toast.dismiss": "알림 닫기",
+  "toast.connected": "연결됨",
+  "toast.disconnected": "연결 끊김",
+  "toast.disconnectFailed": "연결을 완전히 끊지 못했습니다",
+  "toast.revived": "다시 연결됨",
+  "toast.reviveFailed": "{name}을(를) 다시 연결하지 못했습니다",
 
   "note.memcached.noEnum":
     "Memcached에는 키를 나열하는 명령이 없습니다. 키는 서버 통계에서 가져오므로 메모리에 남아 있는 키만 표시됩니다.",

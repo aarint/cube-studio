@@ -15,9 +15,14 @@ export const fr: Catalogue = {
   "rail.refresh": "Actualiser",
   "rail.sessions": "{count} session",
   "rail.sessions_plural": "{count} sessions",
+  "rail.saved": "Enregistrées",
+  "rail.openSaved": "Se connecter à {name}",
+  "rail.connecting": "Connexion…",
+  "rail.offline": "Connexion perdue",
 
   "status.connected": "connecté",
   "status.idle": "inactif",
+  "status.checking": "vérification des connexions",
 
   "welcome.title": "Tout ce que vous mettez en cache et diffusez",
   "welcome.lede":
@@ -242,6 +247,11 @@ export const fr: Catalogue = {
   "stats.failed": "Impossible de lire les statistiques",
 
   "toast.dismiss": "Ignorer la notification",
+  "toast.connected": "Connecté",
+  "toast.disconnected": "Déconnecté",
+  "toast.disconnectFailed": "La déconnexion n'a pas abouti",
+  "toast.revived": "Reconnecté",
+  "toast.reviveFailed": "Impossible de reconnecter {name}",
 
   "note.memcached.noEnum":
     "Memcached n'a pas de commande pour énumérer les clés. Les clés proviennent des statistiques du serveur : seules celles encore en mémoire apparaissent.",

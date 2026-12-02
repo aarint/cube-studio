@@ -17,7 +17,7 @@ use crate::model::{
     Capabilities, ConsoleResult, Container, Entry, EntryPage, MutationResult, StatItem,
     StreamMessage, WriteOptions,
 };
-use crate::session::{SessionDescriptor, SessionRegistry};
+use crate::session::{SessionDescriptor, SessionRegistry, SessionRevive};
 use crate::store::ProfileStore;
 
 /// Event name used to push streamed messages to the frontend.
@@ -295,6 +295,35 @@ pub async fn disconnect(state: State<'_, AppState>, session_id: String) -> Resul
 #[tauri::command]
 pub async fn list_sessions(state: State<'_, AppState>) -> Result<Vec<SessionDescriptor>, String> {
     Ok(state.sessions.list().await)
+}
+
+/// Probe every open tab and replace sockets that no longer answer.
+///
+/// Called when the window is focused again after sitting idle. Session ids stay
+/// put, so the frontend can refresh a tab without dropping it. Live tails on a
+/// session that was replaced are cancelled: they were bound to the dead socket.
+#[tauri::command]
+pub async fn revive_sessions(state: State<'_, AppState>) -> Result<Vec<SessionRevive>, String> {
+    let reports = state.sessions.revive_all().await;
+    let revived: Vec<String> = reports
+        .iter()
+        .filter(|report| report.health == crate::session::SessionHealth::Revived)
+        .map(|report| report.session_id.clone())
+        .collect();
+    if !revived.is_empty() {
+        let mut tails = state.tails.lock().await;
+        let stale: Vec<String> = tails
+            .iter()
+            .filter(|(_, tail)| revived.contains(&tail.session_id))
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in stale {
+            if let Some(tail) = tails.remove(&id) {
+                tail.abort.abort();
+            }
+        }
+    }
+    Ok(reports)
 }
 
 #[tauri::command]

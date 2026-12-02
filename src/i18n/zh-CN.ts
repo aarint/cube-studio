@@ -15,9 +15,14 @@ export const zhCN: Catalogue = {
   "rail.refresh": "刷新",
   "rail.sessions": "{count} 个会话",
   "rail.sessions_plural": "{count} 个会话",
+  "rail.saved": "已保存",
+  "rail.openSaved": "连接到 {name}",
+  "rail.connecting": "连接中…",
+  "rail.offline": "连接已断开",
 
   "status.connected": "已连接",
   "status.idle": "空闲",
+  "status.checking": "正在检查连接",
 
   "welcome.title": "缓存与消息流，一处尽览",
   "welcome.lede":
@@ -233,6 +238,11 @@ export const zhCN: Catalogue = {
   "stats.failed": "无法读取统计数据",
 
   "toast.dismiss": "关闭通知",
+  "toast.connected": "已连接",
+  "toast.disconnected": "已断开",
+  "toast.disconnectFailed": "断开连接时出错",
+  "toast.revived": "已重新连接",
+  "toast.reviveFailed": "无法重新连接 {name}",
 
   "note.memcached.noEnum":
     "Memcached 没有枚举键的命令。键名来自服务端统计信息，因此只显示仍在内存中的键。",

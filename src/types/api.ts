@@ -153,6 +153,16 @@ export interface SessionDescriptor {
   info: ConnectionInfo;
 }
 
+/** Result of probing one open tab after the window wakes. */
+export type SessionHealth = "healthy" | "revived" | "failed";
+
+export interface SessionRevive {
+  session_id: string;
+  health: SessionHealth;
+  message?: string | null;
+  descriptor: SessionDescriptor;
+}
+
 export interface StreamMessage {
   subscription_id: string;
   source: string;

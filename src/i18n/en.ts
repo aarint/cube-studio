@@ -26,10 +26,15 @@ export const en = {
   "rail.refresh": "Refresh",
   "rail.sessions": "{count} session",
   "rail.sessions_plural": "{count} sessions",
+  "rail.saved": "Saved",
+  "rail.openSaved": "Connect to {name}",
+  "rail.connecting": "Connecting…",
+  "rail.offline": "Connection lost",
 
   // ---- status bar ------------------------------------------------------
   "status.connected": "connected",
   "status.idle": "idle",
+  "status.checking": "checking connections",
 
   // ---- welcome ---------------------------------------------------------
   "welcome.title": "Everything you cache and stream",
@@ -262,6 +267,11 @@ export const en = {
 
   // ---- toast -----------------------------------------------------------
   "toast.dismiss": "Dismiss notification",
+  "toast.connected": "Connected",
+  "toast.disconnected": "Disconnected",
+  "toast.disconnectFailed": "Could not disconnect cleanly",
+  "toast.revived": "Reconnected",
+  "toast.reviveFailed": "Could not reconnect {name}",
 
   // ---- backend notes (shown in the UI) ---------------------------------
   "note.memcached.noEnum":

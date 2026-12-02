@@ -15,9 +15,14 @@ export const ja: Catalogue = {
   "rail.refresh": "更新",
   "rail.sessions": "{count} セッション",
   "rail.sessions_plural": "{count} セッション",
+  "rail.saved": "保存済み",
+  "rail.openSaved": "{name} に接続",
+  "rail.connecting": "接続中…",
+  "rail.offline": "接続が切れました",
 
   "status.connected": "接続済み",
   "status.idle": "待機中",
+  "status.checking": "接続を確認しています",
 
   "welcome.title": "キャッシュもメッセージも、ここで一望",
   "welcome.lede":
@@ -240,6 +245,11 @@ export const ja: Catalogue = {
   "stats.failed": "統計を読み込めませんでした",
 
   "toast.dismiss": "通知を閉じる",
+  "toast.connected": "接続しました",
+  "toast.disconnected": "切断しました",
+  "toast.disconnectFailed": "正常に切断できませんでした",
+  "toast.revived": "再接続しました",
+  "toast.reviveFailed": "{name} を再接続できませんでした",
 
   "note.memcached.noEnum":
     "Memcached にはキーを列挙するコマンドがありません。キーはサーバー統計から取得するため、メモリ上に残っているものだけが表示されます。",
